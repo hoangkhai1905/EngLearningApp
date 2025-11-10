@@ -1,98 +1,67 @@
-// app/_layout.tsx
-import { COLORS } from '@/constants/config';
-import { useDatabase } from '@/hooks/useDatabase';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+import { ThemeProvider } from '../context/ThemeContext';
+import { db } from '../services/database';
+
+function SplashScreen({ onFinish }: { onFinish: () => void }) {
+  const fadeAnim = new Animated.Value(0);
+
+  useEffect(() => {
+    Animated.sequence([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.delay(1000),
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start(() => onFinish());
+  }, []);
+
+  return (
+    <View style={styles.splash}>
+      <Animated.View style={{ opacity: fadeAnim }}>
+        <Text style={styles.splashTitle}>📚 VocabMaster</Text>
+        <Text style={styles.splashSubtitle}>Learn English Vocabulary</Text>
+      </Animated.View>
+    </View>
+  );
+}
 
 export default function RootLayout() {
-  const { isReady, error } = useDatabase();
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    db.init().then(() => {
+      setTimeout(() => setIsReady(true), 2000);
+    });
+  }, []);
 
   if (!isReady) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.loadingText}>Đang khởi tạo ứng dụng...</Text>
-      </View>
-    );
-  }
-
-  if (error) {
-    return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Lỗi khởi tạo database</Text>
-        <Text style={styles.errorMessage}>{error.message}</Text>
-      </View>
-    );
+    return <SplashScreen onFinish={() => {}} />;
   }
 
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerStyle: {
-            backgroundColor: COLORS.primary,
-          },
-          headerTintColor: 'white',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-        }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="(tabs)"
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="word/[id]"
-          options={{
-            title: 'Chi tiết từ vựng',
-            presentation: 'modal',
-          }}
-        />
+    <ThemeProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
       </Stack>
-    </>
+    </ThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  loadingContainer: {
+  splash: {
     flex: 1,
+    backgroundColor: '#4CAF50',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'white',
   },
-  loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    color: COLORS.textSecondary,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    padding: 24,
-  },
-  errorText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: COLORS.error,
-    marginBottom: 8,
-  },
-  errorMessage: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-  },
+  splashTitle: { fontSize: 48, fontWeight: 'bold', color: '#fff' },
+  splashSubtitle: { fontSize: 18, color: '#fff', marginTop: 8 },
 });

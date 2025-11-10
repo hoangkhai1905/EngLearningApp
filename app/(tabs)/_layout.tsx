@@ -1,80 +1,38 @@
-// app/(tabs)/_layout.tsx
-import { COLORS, SIZES } from '@/constants/config';
-import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import React from 'react';
+import { useTheme } from '../../context/ThemeContext';
 
-export default function TabLayout() {
+export default function TabsLayout() {
+  const { theme } = useTheme();
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.textSecondary,
-        tabBarStyle: {
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 8,
-          elevation: 8,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 4,
-        },
-        tabBarLabelStyle: {
-          fontSize: SIZES.fontSmall,
-          fontWeight: '500',
-        },
-        headerStyle: {
-          backgroundColor: COLORS.primary,
-          elevation: 0,
-          shadowOpacity: 0,
-        },
-        headerTintColor: 'white',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-          fontSize: SIZES.fontXLarge,
-        },
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.textSecondary,
+        tabBarStyle: { backgroundColor: theme.card },
+        headerStyle: { backgroundColor: theme.card },
+        headerTintColor: theme.text,
       }}
     >
       <Tabs.Screen
-        name="search"
-        options={{
-          title: 'Tìm kiếm',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="search" size={size} color={color} />
-          ),
-          headerTitle: 'Tìm kiếm từ vựng',
-        }}
+        name="index"
+        options={{ title: 'Từ điển', tabBarIcon: () => '📖' }}
       />
       <Tabs.Screen
-        name="saved"
-        options={{
-          title: 'Đã lưu',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bookmark" size={size} color={color} />
-          ),
-          headerTitle: 'Từ đã lưu',
-        }}
+        name="flashcard"
+        options={{ title: 'Flashcard', tabBarIcon: () => '🎴' }}
       />
       <Tabs.Screen
-        name="quiz"
-        options={{
-          title: 'Quiz',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="game-controller" size={size} color={color} />
-          ),
-          headerTitle: 'Luyện tập',
-        }}
+        name="history"
+        options={{ title: 'Lịch sử', tabBarIcon: () => '📜' }}
       />
       <Tabs.Screen
-        name="progress"
-        options={{
-          title: 'Tiến độ',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart" size={size} color={color} />
-          ),
-          headerTitle: 'Tiến độ học tập',
-        }}
+        name="review"
+        options={{ title: 'Ôn tập', tabBarIcon: () => '📝' }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{ title: 'Cài đặt', tabBarIcon: () => '⚙️' }}
       />
     </Tabs>
   );

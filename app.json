@@ -1,13 +1,16 @@
 {
   "expo": {
-    "name": "EngLearningApp",
-    "slug": "EngLearningApp",
+    "name": "vocab-app",
+    "slug": "vocab-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "englearningapp",
+    "scheme": "vocabapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "extra": {
+      "API_URL": "http://172.20.112.1:5000"
+    },
     "ios": {
       "supportsTablet": true
     },
@@ -39,8 +42,7 @@
           }
         }
       ],
-      "expo-sqlite",
-      "expo-audio"
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
