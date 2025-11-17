@@ -1,5 +1,3 @@
-import Constants from 'expo-constants';
-import { Platform } from 'react-native';
 
 export interface DictionaryEntry {
   word: string;
@@ -38,55 +36,34 @@ export const randomWordsAPI = {
   },
 };
 
-// ...existing code...
+// DeepL API configuration
+const DEEPL_API_KEY = 'b6946459-785b-44b7-a328-0135e3e328d9:fx';
+const DEEPL_API_URL = 'https://api-free.deepl.com/v2/translate';
+
 export const translateAPI = {
   async translate(text: string): Promise<string> {
-    const getBaseUrl = () => {
-      // prefer explicit config (Expo extra or env)
-      const expoExtra = (Constants as any).expoConfig?.extra ?? (Constants as any).manifest?.extra;
-      const configured = expoExtra?.API_URL || process.env.REACT_NATIVE_API_URL || process.env.EXPO_API_URL;
-      if (configured) return configured.replace(/\/$/, '');
-
-      // Web and iOS simulator: localhost works
-      if (Platform.OS === 'web' || Platform.OS === 'ios') return 'http://localhost:5000';
-
-      // Android emulator (default emulator) -> host machine
-      if (Platform.OS === 'android' && !((Constants as any).isDevice)) {
-        return 'http://10.0.2.2:5000';
-      }
-
-      // Physical device (Android/iOS) — try to derive from debuggerHost (Expo dev client)
-      const manifest = (Constants as any).manifest || (Constants as any).expoConfig;
-      const debuggerHost = manifest?.debuggerHost ?? manifest?.packagerOpts?.host;
-      if (debuggerHost) {
-        const host = debuggerHost.split(':')[0];
-        return `http://${host}:5000`;
-      }
-
-      // Last resort: instruct user to configure API_URL
-      console.error(
-        'No API_URL found. Add your machine IP to expo extra.API_URL in app.json (e.g. "http://192.168.x.x:5000") or use Expo tunnel.'
-      );
-      return 'http://<YOUR_COMPUTER_IP>:5000';
-    };
-
-    const baseUrl = getBaseUrl();
-
-    // if still placeholder, avoid making the request and return original text
-    if (baseUrl.includes('<YOUR_COMPUTER_IP>')) {
-      return text;
-    }
-
     try {
-      const response = await fetch(`${baseUrl}/translate`, {
+      const response = await fetch(DEEPL_API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ q: text, source: 'en', target: 'vi' }),
+        headers: {
+          'Authorization': `DeepL-Auth-Key ${DEEPL_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text: [text],
+          source_lang: 'EN',
+          target_lang: 'VI',
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error(`DeepL API error: ${response.status}`);
+      }
+
       const data = await response.json();
-      return data.translatedText;
+      return data.translations[0].text;
     } catch (error) {
-      console.error('Translation error:', error, 'url=', baseUrl);
+      console.error('Translation error:', error);
       return text;
     }
   },

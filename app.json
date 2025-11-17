@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "extra": {
-      "API_URL": "http://172.20.112.1:5000"
+      "API_URL": "http://172.20.112.1:5000",
+      "router": {},
+      "eas": {
+        "projectId": "d455405c-dd17-4767-9322-e1d71675dd8d"
+      }
     },
     "ios": {
       "supportsTablet": true
@@ -22,7 +26,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.nhk1905.vocabapp"
     },
     "web": {
       "output": "static",
