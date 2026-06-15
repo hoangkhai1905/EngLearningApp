@@ -36,10 +36,6 @@ export const randomWordsAPI = {
   },
 };
 
-// DeepL API configuration
-const DEEPL_API_KEY = 'b6946459-785b-44b7-a328-0135e3e328d9:fx';
-const DEEPL_API_URL = 'https://api-free.deepl.com/v2/translate';
-
 export const translateAPI = {
   async translate(text: string): Promise<string> {
     try {
